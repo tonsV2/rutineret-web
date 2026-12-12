@@ -62,7 +62,7 @@ const TodayPage: React.FC = () => {
       await fetchTodayTasks();
     } catch (err) {
       console.error('Error toggling task completion:', err);
-      const error = err as any;
+      const error = err as { response?: { data?: { error?: string } } };
       if (error.response?.data?.error?.includes('today')) {
         setError('You can only uncomplete tasks that were completed today.');
       } else {

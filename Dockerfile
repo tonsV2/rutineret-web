@@ -1,4 +1,4 @@
-FROM node:23-alpine AS builder
+FROM node:24-alpine AS builder
 ARG VITE_API_URL
 RUN corepack enable && corepack prepare yarn --activate
 WORKDIR /app

@@ -20,7 +20,8 @@ import type {
     TaskCompletion,
     PaginatedTaskCompletionListList,
     TodayTasksResponse,
-    SocialAccount
+    SocialAccount,
+    LatestAppRelease
 } from '../types';
 import { API_URL } from '../utils/constants';
 
@@ -296,6 +297,11 @@ class ApiService {
     return this.api.get<PaginatedTaskCompletionListList>('/routines/completions/', {
       params: { page },
     });
+  }
+
+  // Android app release. Public: the backend ignores any token the interceptor attaches, so a stale one causes no 401
+  async getLatestAndroidRelease(): Promise<AxiosResponse<LatestAppRelease>> {
+    return this.api.get<LatestAppRelease>('/app/android/latest/');
   }
 }
 

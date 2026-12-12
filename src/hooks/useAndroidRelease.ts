@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import apiService from '../services/api';
 import type { LatestAppRelease } from '../types';
-import { dismissRelease, isAndroidBrowser, isReleaseDismissed } from '../utils/androidApp';
+import { dismissRelease, isAndroidBrowser, isLatestAppRelease, isReleaseDismissed } from '../utils/androidApp';
 
 // Android visitors are offered the newest app release until they dismiss that version; nothing is requested on other devices.
 // A failed request (nothing published yet, network, server error) simply offers nothing.
@@ -15,8 +15,13 @@ export const useAndroidRelease = () => {
     apiService
       .getLatestAndroidRelease()
       .then(response => {
-        if (!cancelled && !isReleaseDismissed(response.data.version_code)) {
-          setRelease(response.data);
+        const data: unknown = response.data;
+        if (!isLatestAppRelease(data)) {
+          console.warn('The Android app release check did not answer with a release');
+          return;
+        }
+        if (!cancelled && !isReleaseDismissed(data.version_code)) {
+          setRelease(data);
         }
       })
       .catch(error => {

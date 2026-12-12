@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { API_URL } from './constants';
-import { apkUrl, dismissRelease, isAndroidBrowser, isReleaseDismissed, megabytes } from './androidApp';
+import { apkUrl, dismissRelease, isAndroidBrowser, isLatestAppRelease, isReleaseDismissed, megabytes, reservedBottomSpace } from './androidApp';
 import type { DismissalStorage } from './androidApp';
 
 const memoryStorage = (): DismissalStorage => {
@@ -31,6 +31,39 @@ describe('apkUrl', () => {
     expect(API_URL).toBe('https://api.example.test/api');
     expect(apkUrl(42)).toBe('https://api.example.test/api/app/android/releases/42/apk/');
   });
+
+  it('tolerates a trailing slash on the API URL', () => {
+    expect(apkUrl(42, 'https://api.example.test/api/')).toBe('https://api.example.test/api/app/android/releases/42/apk/');
+  });
+});
+
+describe('isLatestAppRelease', () => {
+  const release = {
+    version_code: 42,
+    version_name: '1.0.0-ab12cd3',
+    sha256: 'a'.repeat(64),
+    size: 48_213_577,
+    notes: 'Fixes reminders',
+    created_at: '2026-12-12T10:00:00Z',
+    update: true,
+  };
+
+  it('accepts the API response', () => {
+    expect(isLatestAppRelease(release)).toBe(true);
+  });
+
+  it('rejects an HTML page answered with 200', () => {
+    expect(isLatestAppRelease('<!doctype html><html><body>Not the API</body></html>')).toBe(false);
+  });
+
+  it('rejects bodies without a usable version code, size or name', () => {
+    expect(isLatestAppRelease(null)).toBe(false);
+    expect(isLatestAppRelease({})).toBe(false);
+    expect(isLatestAppRelease({ ...release, version_code: '42' })).toBe(false);
+    expect(isLatestAppRelease({ ...release, version_code: 4.2 })).toBe(false);
+    expect(isLatestAppRelease({ ...release, size: undefined })).toBe(false);
+    expect(isLatestAppRelease({ ...release, version_name: 7 })).toBe(false);
+  });
 });
 
 describe('megabytes', () => {
@@ -49,5 +82,32 @@ describe('dismissal', () => {
     dismissRelease(7, storage);
     expect(isReleaseDismissed(7, storage)).toBe(true);
     expect(isReleaseDismissed(8, storage)).toBe(false);
+  });
+
+  it('is not undone by dismissing an older release, as a stale tab would', () => {
+    const storage = memoryStorage();
+    dismissRelease(8, storage);
+    dismissRelease(7, storage);
+    expect(isReleaseDismissed(8, storage)).toBe(true);
+    expect(isReleaseDismissed(9, storage)).toBe(false);
+  });
+
+  it('ignores a stored value that is not a version code', () => {
+    const storage = memoryStorage();
+    storage.set('android-app-dismissed', 'garbage');
+    expect(isReleaseDismissed(7, storage)).toBe(false);
+    dismissRelease(7, storage);
+    expect(isReleaseDismissed(7, storage)).toBe(true);
+  });
+});
+
+describe('reservedBottomSpace', () => {
+  it('reserves nothing on a page that fits the screen', () => {
+    expect(reservedBottomSpace(800, 800, 56)).toBe(0);
+    expect(reservedBottomSpace(800.5, 800, 56)).toBe(0);
+  });
+
+  it('reserves the banner height on a page that scrolls', () => {
+    expect(reservedBottomSpace(1400, 800, 56)).toBe(56);
   });
 });

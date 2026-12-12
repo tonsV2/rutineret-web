@@ -3,7 +3,7 @@ ARG VITE_API_URL
 RUN corepack enable && corepack prepare yarn --activate
 WORKDIR /app
 COPY .yarnrc.yml package.json yarn.lock ./
-RUN yarn install --immutable
+RUN yarn install --frozen-lockfile
 COPY . .
 RUN yarn build
 

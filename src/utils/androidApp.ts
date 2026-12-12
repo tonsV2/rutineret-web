@@ -41,7 +41,7 @@ export const dismissRelease = (versionCode: number, storage: DismissalStorage = 
   storage.set(DISMISSED_KEY, String(dismissed === null ? versionCode : Math.max(dismissed, versionCode)));
 };
 
-// The fixed banner overlays the page; room is reserved under it only when the page scrolls anyway, so a full-height page that fits the
-// screen does not start scrolling, while the last controls of a longer page can still be scrolled clear of the banner
-export const reservedBottomSpace = (contentHeight: number, viewportHeight: number, bannerHeight: number): number =>
-  contentHeight > viewportHeight + 1 ? bannerHeight : 0;
+// The CSS variable index.css reserves room with; whole pixels, so the page and the banner never overlap by a fraction
+export const BANNER_HEIGHT_VARIABLE = '--android-banner-h';
+
+export const bannerHeightValue = (height: number): string => `${Number.isFinite(height) && height > 0 ? Math.ceil(height) : 0}px`;

@@ -19,3 +19,19 @@
     min-height: 100vh;
   }
 }
+
+/* The Android app banner (AndroidAppBanner.tsx) is fixed to the bottom of the screen and publishes its height in --android-banner-h.
+ * The body reserves that much room below the page, and full-height pages are shortened by it, so a page that fits the screen is not
+ * pushed into scrolling and nothing, such as the centred sign-in button, ends up under the banner. */
+@layer base {
+  body {
+    padding-bottom: var(--android-banner-h, 0px);
+  }
+}
+
+@layer utilities {
+  .min-h-viewport {
+    min-height: calc(100vh - var(--android-banner-h, 0px));
+    min-height: calc(100dvh - var(--android-banner-h, 0px));
+  }
+}

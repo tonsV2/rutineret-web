@@ -15,17 +15,18 @@ export const useAndroidRelease = () => {
     apiService
       .getLatestAndroidRelease()
       .then(response => {
+        if (cancelled) return;
         const data: unknown = response.data;
         if (!isLatestAppRelease(data)) {
           console.warn('The Android app release check did not answer with a release');
           return;
         }
-        if (!cancelled && !isReleaseDismissed(data.version_code)) {
+        if (!isReleaseDismissed(data.version_code)) {
           setRelease(data);
         }
       })
       .catch(error => {
-        console.warn('Could not check for the Android app release:', error);
+        if (!cancelled) console.warn('Could not check for the Android app release:', error);
       });
     return () => {
       cancelled = true;

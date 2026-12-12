@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { API_URL } from './constants';
-import { apkUrl, dismissRelease, isAndroidBrowser, isLatestAppRelease, isReleaseDismissed, megabytes, reservedBottomSpace } from './androidApp';
+import { apkUrl, bannerHeightValue, dismissRelease, isAndroidBrowser, isLatestAppRelease, isReleaseDismissed, megabytes } from './androidApp';
 import type { DismissalStorage } from './androidApp';
 
 const memoryStorage = (): DismissalStorage => {
@@ -101,13 +101,15 @@ describe('dismissal', () => {
   });
 });
 
-describe('reservedBottomSpace', () => {
-  it('reserves nothing on a page that fits the screen', () => {
-    expect(reservedBottomSpace(800, 800, 56)).toBe(0);
-    expect(reservedBottomSpace(800.5, 800, 56)).toBe(0);
+describe('bannerHeightValue', () => {
+  it('rounds the measured height up to whole pixels', () => {
+    expect(bannerHeightValue(56)).toBe('56px');
+    expect(bannerHeightValue(55.2)).toBe('56px');
   });
 
-  it('reserves the banner height on a page that scrolls', () => {
-    expect(reservedBottomSpace(1400, 800, 56)).toBe(56);
+  it('reserves nothing for a missing or nonsensical height', () => {
+    expect(bannerHeightValue(0)).toBe('0px');
+    expect(bannerHeightValue(-3)).toBe('0px');
+    expect(bannerHeightValue(NaN)).toBe('0px');
   });
 });

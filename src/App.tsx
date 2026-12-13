@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import OAuthCallbackHandler from './components/auth/OAuthCallbackHandler';
+import AndroidAppBanner from './components/layout/AndroidAppBanner';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -15,7 +16,8 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-viewport bg-gray-50">
+          <AndroidAppBanner />
           <Routes>
             {/* Public routes */}
             <Route path="/" element={<HomePage />} />

@@ -25,6 +25,17 @@ export enum RecurrenceTypeEnum {
   Yearly = "yearly",
 }
 
+export interface LatestAppRelease {
+  version_code: number;
+  version_name: string;
+  sha256: string;
+  size: number;
+  notes: string;
+  /** @format date-time */
+  created_at: string;
+  update: boolean;
+}
+
 export interface LoginRequest {
   /**
    * @format email

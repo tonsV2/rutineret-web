@@ -70,7 +70,7 @@ const OAuthCallbackHandler: React.FC = () => {
   }, [searchParams, navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-viewport flex items-center justify-center bg-gray-50">
       <div className="max-w-md w-full text-center p-8">
         {status === 'loading' && (
           <div>

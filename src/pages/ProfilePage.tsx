@@ -13,7 +13,7 @@ const ProfilePage: React.FC = () => {
     bio: user?.profile.bio || '',
     location: user?.profile.location || '',
     website: user?.profile.website || '',
-    timezone: (user?.profile as any)?.timezone || 'UTC',
+    timezone: user?.profile.timezone || 'UTC',
     is_public: user?.profile.is_public || false,
   });
   

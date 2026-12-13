@@ -37,7 +37,7 @@ jobs:
           echo "IMAGE_TAG=${GITHUB_REF#refs/tags/v}" >> $GITHUB_ENV
           echo "VITE_ENVIRONMENT=prod" >> $GITHUB_ENV
           echo "HOST=rutineret.c.th.fitfit.dk" >> $GITHUB_ENV
-          echo "VITE_API_URL=api.rutineret.c.th.fitfit.dk" >> $GITHUB_ENV
+          echo "VITE_API_URL=https://api.rutineret.c.th.fitfit.dk/api" >> $GITHUB_ENV
 
       - name: Set environment variables for master
         if: github.ref == 'refs/heads/master'
@@ -45,7 +45,7 @@ jobs:
           echo "IMAGE_TAG=latest" >> $GITHUB_ENV
           echo "VITE_ENVIRONMENT=dev" >> $GITHUB_ENV
           echo "HOST=dev.rutineret.c.th.fitfit.dk" >> $GITHUB_ENV
-          echo "VITE_API_URL=dev.api.rutineret.c.th.fitfit.dk" >> $GITHUB_ENV
+          echo "VITE_API_URL=https://dev.api.rutineret.c.th.fitfit.dk/api" >> $GITHUB_ENV
 
       - name: Echo environment variables
         run: env
